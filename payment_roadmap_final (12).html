@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Payment Integration Roadmap</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f5f7;color:#172b4d;padding:16px}
+.shell{background:#fff;border:1px solid #888780;border-radius:10px;max-width:100%;position:relative}
+.hbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:2px solid #2C2C2A;gap:12px;border-radius:10px 10px 0 0;overflow:hidden}
+.hbar-left{min-width:0}
+.hbar-title{font-size:14px;font-weight:600;color:#172b4d}
+.hbar-sub{font-size:10px;color:#6b778c;margin-top:1px}
+.stats-bar{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.stat{display:flex;flex-direction:column;align-items:center;gap:1px}
+.stat-num{font-size:20px;font-weight:600;line-height:1}
+.stat-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.stat-total .stat-num{color:#172b4d}.stat-total .stat-label{color:#6b778c}
+.stat-dev .stat-num{color:#0C447C}.stat-dev .stat-label{color:#378ADD}
+.stat-hold .stat-num{color:#A32D2D}.stat-hold .stat-label{color:#F09595}
+.stat-div{width:1px;height:32px;background:#e0e0e0}
+.legend{display:flex;gap:10px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid #e0e0e0;font-size:10px;color:#6b778c;align-items:center}
+.li{display:inline-flex;align-items:center;gap:3px}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.ld-today{width:11px;height:0;border-top:2px dashed #2C2C2A;opacity:.7;flex-shrink:0}
+.ld-diamond{width:7px;height:7px;transform:rotate(45deg);border-radius:1px;background:#E24B4A;flex-shrink:0}
+.fbar{display:flex;gap:6px;padding:7px 14px;align-items:flex-start;border-bottom:1px solid #e0e0e0;flex-wrap:wrap}
+.ms-wrap{position:relative}
+.ms-btn{font-size:11px;padding:4px 22px 4px 9px;border-radius:5px;border:1px solid #c1c7d0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b778c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 7px center;color:#172b4d;cursor:pointer;white-space:nowrap;min-height:28px;display:inline-flex;align-items:center;user-select:none;min-width:140px}
+.ms-btn.has-filter{border-color:#378ADD;color:#0C447C;background-color:#F0F7FF}
+.ms-dropdown{position:absolute;top:calc(100% + 4px);left:0;z-index:9999;background:#fff;border:1px solid #c1c7d0;border-radius:7px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:5px;min-width:175px;display:none;max-height:320px;overflow-y:auto}
+.ms-dropdown.open{display:block}
+.ms-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;cursor:pointer;font-size:11px;color:#172b4d}
+.ms-item:hover{background:#f4f5f7}
+.ms-item input[type=checkbox]{width:13px;height:13px;accent-color:#0052cc;cursor:pointer;flex-shrink:0}
+.ms-divider{height:1px;background:#e0e0e0;margin:3px 0}
+.ms-actions{display:flex;gap:6px;padding:3px 4px 2px}
+.ms-actions button{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid #c1c7d0;background:#fff;color:#6b778c;cursor:pointer;flex:1}
+.ms-actions button:hover{background:#f4f5f7}
+.btn{font-size:11px;padding:4px 11px;border-radius:5px;border:1px solid #c1c7d0;background:#fff;color:#172b4d;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#0052cc;color:#fff;border-color:#0052cc;font-weight:600}
+.btn-primary:hover{background:#0C447C}
+.btn-add{color:#0052cc;border-color:#B5D4F4;font-weight:600}
+.btn-add:hover{background:#E6F1FB}
+.btn-snap{color:#3B6D11;border-color:#C0DD97}
+.btn-snap:hover{background:#EAF3DE}
+.fbar-right{display:flex;gap:6px;margin-left:auto}
+.twrap{overflow-x:auto;max-height:520px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:11px;table-layout:fixed;width:100%}
+col.c-del{width:22px}col.c-dh{width:18px}col.c-num{width:22px}col.c-tl{width:22px}col.c-stat{width:96px}
+col.c-name{width:100px}col.c-cli{width:70px}col.c-eta{width:84px}
+col.c-l1{width:66px}col.c-l2{width:66px}col.c-wk{width:22px}
+thead th{font-weight:600;font-size:9px;color:#D3D1C7;text-align:center;padding:5px 3px;border-bottom:1px solid #3a3a38;border-right:1px solid #3a3a38;white-space:nowrap;background:#2C2C2A;position:sticky;top:0;z-index:10;overflow:hidden}
+thead th.lc{text-align:left;padding-left:6px}
+thead .mhdr{background:#222220;font-size:9px;border-right:2px solid #111110;color:#B4B2A9}
+thead .today-hdr{background:#185FA5;color:#E6F1FB}
+tbody tr{border-bottom:1px solid #d0d0ce}
+tbody tr:hover td{background:#f4f5f7!important}
+tbody tr.row-hold td{background:#FFF8F8!important}
+tbody tr.row-completed td{background:#F4FBF2!important}
+tbody tr.dragging{opacity:.35}
+tbody tr.drag-over{border-top:2px solid #0052cc}
+td{padding:3px 2px;border-right:1px solid #d0d0ce;vertical-align:middle;color:#172b4d;overflow:hidden}
+td.del-td{text-align:center;padding:0 2px;border-right:0}
+.del-btn{width:18px;height:18px;border-radius:3px;border:1px solid #F7C1C1;background:#FCEBEB;color:#E24B4A;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;padding:0}
+.del-btn:hover{background:#F09595;border-color:#E24B4A;color:#fff}
+.ud-wrap{display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center}
+.ud-btn{width:16px;height:10px;border:1px solid #e0e0e0;border-radius:2px;background:#f4f5f7;color:#6b778c;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:8px;padding:0;line-height:1}
+.ud-btn:hover{background:#378ADD;border-color:#185FA5;color:#fff}
+.ud-btn:active{transform:scale(.95)}
+td.num{text-align:center;font-size:10px;color:#6b778c}
+td.stat select{font-size:10px;padding:1px 2px;width:100%;border:1px solid #c1c7d0;border-radius:3px;background:#fff;color:#172b4d}
+td input{font-size:11px;color:#172b4d;background:transparent;border:none;outline:none;width:100%;font-family:inherit;overflow:hidden;text-overflow:ellipsis}
+td input:focus{background:#f4f5f7;border-radius:2px;padding:0 3px}
+td.eta-td input[type=date]{font-size:10px;padding:1px 2px;border:1px solid #c1c7d0;border-radius:3px;background:#fff;color:#172b4d;width:100%}
+td.link-td input::placeholder{color:#c1c7d0}
+.link-a{display:block;font-size:10px;color:#0052cc;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link-a:hover{text-decoration:underline}
+td.wk{text-align:center;padding:1px 0;border-right:1px solid #d0d0ce}
+td.wk.mbr{border-right:2px solid #888780}
+td.wk.tod{position:relative}
+td.wk.tod::after{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:repeating-linear-gradient(to bottom,#2C2C2A 0,#2C2C2A 4px,transparent 4px,transparent 8px);opacity:.6;pointer-events:none}
+.pill{display:inline-block;width:18px;height:11px;border-radius:2px;cursor:pointer;vertical-align:middle}
+.pill:hover{opacity:.75}
+.pill-empty{display:inline-block;width:18px;height:11px;border-radius:2px;cursor:pointer;background:transparent;border:1px dashed #e0e0e0;vertical-align:middle}
+.pill-empty:hover{border-color:#c1c7d0}
+.p-pr{background:#AFA9EC}.p-dev{background:#378ADD}.p-uat{background:#EF9F27}.p-cfg{background:#1D9E75}
+.diamond-wrap{display:inline-flex;align-items:center;justify-content:center;width:18px;height:11px;vertical-align:middle}
+.diamond{width:7px;height:7px;transform:rotate(45deg);border-radius:1px;background:#E24B4A;display:inline-block}
+.tl-dot{width:11px;height:11px;border-radius:50%;display:inline-block;cursor:pointer;transition:transform .1s;vertical-align:middle}
+.tl-dot:hover{transform:scale(1.25)}
+.tl-none{background:#e0e0e0;border:1px solid #c1c7d0}
+.tl-green{background:#C0DD97;border:1px solid #639922}
+.tl-yellow{background:#FAC775;border:1px solid #BA7517}
+.tl-red{background:#F7C1C1;border:1px solid #E24B4A}
+.funnel-ind{display:none}
+.tfoot-row td{padding:5px 8px;font-size:10px;color:#6b778c;border-top:2px solid #c1c7d0}
+.expbar{display:flex;gap:6px;padding:8px 14px;border-top:1px solid #e0e0e0;align-items:center;border-radius:0 0 10px 10px}
+.exp-out{display:none;margin:0 14px 10px;border:1px solid #e0e0e0;border-radius:5px;overflow:hidden}
+.exp-out textarea{width:100%;font-size:10px;font-family:monospace;color:#172b4d;background:#f4f5f7;border:none;outline:none;padding:10px;min-height:100px;resize:vertical;line-height:1.5}
+.copybtn{font-size:10px;padding:3px 8px;border-radius:3px;border:1px solid #c1c7d0;background:#fff;color:#6b778c;cursor:pointer;float:right;margin:5px 6px}
+.pmenu{position:fixed;z-index:9999;background:#fff;border:1px solid #c1c7d0;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:4px;display:flex;flex-direction:column;gap:2px;min-width:140px}
+.pmenu .mo{padding:8px 10px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.pmenu .mo:hover{opacity:.8}
+.mo-dot{width:11px;height:11px;border-radius:2px;flex-shrink:0}
+.snap-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172b4d;color:#fff;font-size:12px;padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;z-index:9999}
+.snap-toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="shell" id="gantt-shell">
+
+  <div class="hbar">
+    <div class="hbar-left">
+      <div class="hbar-title">Payment integration roadmap</div>
+      <div class="hbar-sub" id="range-sub">Timeline driven by ETAs</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat stat-total"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total</div></div>
+      <div class="stat-div"></div>
+      <div class="stat stat-dev"><div class="stat-num" id="stat-dev">0</div><div class="stat-label">In dev</div></div>
+      <div class="stat-div"></div>
+      <div class="stat stat-hold"><div class="stat-num" id="stat-hold">0</div><div class="stat-label">On-hold</div></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="li"><span class="ld" style="background:#EEEDFE;border:1px solid #AFA9EC"></span>In funnel</span>
+    <span class="li"><span class="ld" style="background:#AFA9EC"></span>Prod. review</span>
+    <span class="li"><span class="ld" style="background:#378ADD"></span>Dev</span>
+    <span class="li"><span class="ld" style="background:#EF9F27"></span>UAT</span>
+    <span class="li"><span class="ld" style="background:#1D9E75"></span>Config</span>
+    <span class="li"><span class="ld-today"></span>Today</span>
+    <span class="li"><span class="ld-diamond"></span>ETA</span>
+  </div>
+
+  <div class="fbar">
+    <div class="ms-wrap" id="ms-wrap">
+      <div class="ms-btn" id="ms-btn">Filter by status</div>
+      <div class="ms-dropdown" id="ms-dropdown">
+        <div class="ms-actions">
+          <button id="btn-all">All</button>
+          <button id="btn-clear">Clear</button>
+        </div>
+        <div class="ms-divider"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-apply">Apply filter</button>
+    <div class="fbar-right">
+      <button class="btn btn-add" id="add-btn">+ Add row</button>
+      <button class="btn btn-snap" id="snap-btn">&#x1F4F7; Snapshot</button>
+    </div>
+  </div>
+
+  <div class="twrap">
+    <table id="tbl"><colgroup id="colgroup"></colgroup></table>
+  </div>
+
+  <div class="expbar">
+    <button class="btn" id="export-btn">Export wiki markup</button>
+  </div>
+  <div class="exp-out" id="expout">
+    <button class="copybtn" id="copy-btn">Copy</button>
+    <textarea id="wikitext" spellcheck="false" readonly></textarea>
+  </div>
+
+</div>
+
+<div id="pmenu" class="pmenu" style="display:none"></div>
+<div class="snap-toast" id="snap-toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+var STATUSES=['Requested','In funnel','Product Review','Development','UAT','Configuration','On-hold','Completed'];
+var DEV_STATUSES=['Product Review','Development','UAT','Configuration'];
+var PL={PR:'Product review',DEV:'Development',UAT:'UAT',CFG:'Configuration','-':'Clear'};
+var PC={PR:'p-pr',DEV:'p-dev',UAT:'p-uat',CFG:'p-cfg'};
+var PCOL={PR:'#AFA9EC',DEV:'#378ADD',UAT:'#EF9F27',CFG:'#1D9E75'};
+var PTCOL={PR:'#26215C',DEV:'#042C53',UAT:'#412402',CFG:'#04342C'};
+var TODAY=new Date();TODAY.setHours(0,0,0,0);
+var hiddenStatuses=new Set();   // committed filter - what is actually hidden
+var pendingHidden=new Set();    // staged - what checkboxes currently show
+
+function monOf(d){var m=new Date(d);var day=m.getDay();m.setDate(m.getDate()+(day===0?-6:1-day));m.setHours(0,0,0,0);return m;}
+
+function computeWeeks(){
+  var etaDates=data.map(function(r){return r.eta?new Date(r.eta):null;}).filter(Boolean);
+  var start,end;
+  if(etaDates.length){
+    var minE=new Date(Math.min.apply(null,etaDates));
+    var maxE=new Date(Math.max.apply(null,etaDates));
+    start=monOf(new Date(Math.min(TODAY.getTime(),minE.getTime())));
+    start.setDate(start.getDate()-7);
+    end=monOf(new Date(maxE));end.setDate(end.getDate()+14);
+  } else {
+    start=monOf(TODAY);start.setDate(start.getDate()-7);
+    end=new Date(start);end.setDate(end.getDate()+84);
+  }
+  var weeks=[];var d=new Date(start);
+  while(d<=end){
+    var dd=String(d.getDate()).padStart(2,'0');var mm=String(d.getMonth()+1).padStart(2,'0');
+    weeks.push({date:new Date(d),label:dd+'/'+mm,month:d.toLocaleString('default',{month:'short'}),year:d.getFullYear()});
+    d.setDate(d.getDate()+7);
+  }
+  return weeks;
+}
+function monthGroups(weeks){
+  var g=[];var cur=null,cnt=0,si=0;
+  weeks.forEach(function(w,i){var k=w.month+w.year;if(k!==cur){if(cur!==null)g.push({label:cur.slice(0,-4),span:cnt,start:si});cur=k;cnt=1;si=i;}else cnt++;});
+  if(cur)g.push({label:cur.slice(0,-4),span:cnt,start:si});return g;
+}
+function weekIndexOf(date,weeks){var t=monOf(new Date(date)).getTime();return weeks.findIndex(function(w){return w.date.getTime()===t;});}
+function todayIdx(weeks){var t=monOf(TODAY).getTime();var i=weeks.findIndex(function(w){return w.date.getTime()===t;});return i>=0?i:-1;}
+function getPhase(row,wd){var k=wd.toISOString().slice(0,10);return row.phases[k]||'-';}
+function setPhaseByDate(row,wd,ph){var k=wd.toISOString().slice(0,10);if(ph==='-')delete row.phases[k];else row.phases[k]=ph;}
+function newRow(){return {n:'New integration',s:'Requested',c:'',eta:'',l1:'',l2:'',tl:'none',phases:{}};}
+
+var data=[
+  {n:'Integration A',s:'In funnel',c:'',eta:'2026-05-15',l1:'',l2:'',tl:'green',phases:{}},
+  {n:'Integration B',s:'Development',c:'',eta:'2026-06-10',l1:'',l2:'',tl:'yellow',phases:{}},
+  {n:'Integration C',s:'On-hold',c:'',eta:'2026-06-28',l1:'',l2:'',tl:'red',phases:{}},
+];
+
+function isVis(row){return !hiddenStatuses.has(row.s);}
+function deleteRow(idx){data.splice(idx,1);render();}
+
+function buildDropdown(){
+  var dd=document.getElementById('ms-dropdown');
+  dd.querySelectorAll('.ms-item').forEach(function(e){e.remove();});
+  STATUSES.forEach(function(s){
+    var div=document.createElement('div');div.className='ms-item';
+    var cb=document.createElement('input');cb.type='checkbox';cb.value=s;
+    cb.checked=!pendingHidden.has(s);
+    cb.addEventListener('change',function(){
+      if(this.checked){pendingHidden.delete(s);}
+      else{pendingHidden.add(s);}
+      syncDropdown();
+    });
+    var lbl=document.createElement('span');lbl.textContent=s;
+    div.appendChild(cb);div.appendChild(lbl);
+    div.addEventListener('click',function(e){if(e.target!==cb)cb.click();});
+    dd.appendChild(div);
+  });
+}
+function syncDropdown(){
+  document.querySelectorAll('.ms-item input[type=checkbox]').forEach(function(cb){
+    cb.checked=!pendingHidden.has(cb.value);
+  });
+  var btn=document.getElementById('ms-btn');
+  if(pendingHidden.size===0){
+    btn.textContent='Filter by status';btn.classList.remove('has-filter');
+  } else {
+    var visible=STATUSES.filter(function(s){return !pendingHidden.has(s);});
+    btn.textContent=visible.length===0?'None selected':visible.length<=2?visible.join(', '):(STATUSES.length-pendingHidden.size)+' selected';
+    btn.classList.add('has-filter');
+  }
+}
+
+document.getElementById('ms-btn').addEventListener('click',function(e){
+  e.stopPropagation();document.getElementById('ms-dropdown').classList.toggle('open');
+});
+document.getElementById('btn-all').addEventListener('click',function(e){
+  e.stopPropagation();pendingHidden.clear();syncDropdown();
+});
+document.getElementById('btn-clear').addEventListener('click',function(e){
+  e.stopPropagation();STATUSES.forEach(function(s){pendingHidden.add(s);});syncDropdown();
+});
+document.getElementById('btn-apply').addEventListener('click',function(){
+  hiddenStatuses=new Set(pendingHidden);
+  document.getElementById('ms-dropdown').classList.remove('open');
+  render();
+});
+document.addEventListener('click',function(e){
+  var wrap=document.getElementById('ms-wrap');
+  if(wrap&&!wrap.contains(e.target))document.getElementById('ms-dropdown').classList.remove('open');
+});
+
+function updateStats(){
+  document.getElementById('stat-total').textContent=data.length;
+  document.getElementById('stat-dev').textContent=data.filter(function(r){return DEV_STATUSES.indexOf(r.s)>=0;}).length;
+  document.getElementById('stat-hold').textContent=data.filter(function(r){return r.s==='On-hold';}).length;
+}
+
+function linkCell(val,di,field){
+  var isUrl=val&&(val.startsWith('http')||val.startsWith('//'));
+  if(isUrl){
+    var s=val.replace(/^https?:\/\//,'').replace(/^www\./,'');
+    var disp=s.length>14?s.slice(0,13)+'\u2026':s;
+    return '<div style="display:flex;align-items:center;gap:3px;overflow:hidden">'
+      +'<a href="'+val+'" target="_blank" rel="noopener" title="'+val+'" '
+      +'style="font-size:10px;color:#0052cc;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">'+disp+'</a>'
+      +'<span title="Replace link" onclick="window.__pmr.clearLink(event,'+di+',\''+field+'\')" '
+      +'style="cursor:pointer;color:#c1c7d0;font-size:10px;flex-shrink:0;padding:0 2px;line-height:1;border-radius:2px" '
+      +'onmouseover="this.style.color=\'#A32D2D\'" onmouseout="this.style.color=\'#c1c7d0\'">&#x2715;</span>'
+      +'</div>';
+  }
+  return '<input value="'+(val||'').replace(/"/g,'&quot;')+'" placeholder="Paste URL\u2026" '
+    +'onblur="window.__pmr.chgLink('+di+',\''+field+'\',this.value)" '
+    +'onkeydown="if(event.key===\'Enter\')window.__pmr.chgLink('+di+',\''+field+'\',this.value)" '
+    +'style="font-size:10px;color:#172b4d;background:transparent;border:none;outline:none;width:100%;font-family:inherit"/>';
+}
+function rowCls(s){return s==='On-hold'?'row-hold':s==='Completed'?'row-completed':'';}
+
+function render(){
+  updateStats();
+  var weeks=computeWeeks();var mg=monthGroups(weeks);var ti=todayIdx(weeks);
+  var fmt=function(d){return d.toLocaleDateString('default',{day:'numeric',month:'short'});};
+  var etaDates=data.map(function(r){return r.eta?new Date(r.eta):null;}).filter(Boolean);
+  document.getElementById('range-sub').textContent=etaDates.length
+    ?(fmt(weeks[0].date)+' \u2014 '+fmt(weeks[weeks.length-1].date)+' 2026')
+    :'No ETAs set';
+
+  var cgH='<col class="c-del"><col class="c-dh"><col class="c-num"><col class="c-tl"><col class="c-stat"><col class="c-name"><col class="c-cli"><col class="c-eta"><col class="c-l1"><col class="c-l2">';
+  weeks.forEach(function(){cgH+='<col class="c-wk">';});
+
+  var h='<thead><tr>';
+  h+='<th style="border-right:0"></th><th style="border-right:1px solid #e0e0e0"></th>';
+  h+='<th class="lc" rowspan="2">#</th>';
+  h+='<th rowspan="2" style="text-align:center" title="RAG status"></th>';
+  h+='<th class="lc" rowspan="2">Status</th>';
+  h+='<th class="lc" rowspan="2">Name</th>';
+  h+='<th class="lc" rowspan="2">Client</th>';
+  h+='<th class="lc" rowspan="2">ETA</th>';
+  h+='<th class="lc" rowspan="2">L1</th>';
+  h+='<th class="lc" rowspan="2">L2</th>';
+  mg.forEach(function(m,mi){
+    var br=mi<mg.length-1?'border-right:2px solid #c1c7d0':'';
+    h+='<th class="mhdr" colspan="'+m.span+'" style="'+br+'">'+m.label+'</th>';
+  });
+  h+='</tr><tr>';
+  h+='<th style="border-right:0;border-bottom:1px solid #e0e0e0"></th>';
+  h+='<th style="border-bottom:1px solid #e0e0e0"></th>';
+  weeks.forEach(function(w,i){
+    var isLast=weeks[i+1]&&weeks[i+1].month!==w.month;
+    var isTod=i===ti;
+    h+='<th class="'+(isLast?'mbr':'')+(isTod?' today-hdr':'')+'" style="font-size:8px;writing-mode:vertical-rl;transform:rotate(180deg);padding:3px 0;height:38px">'+w.label+'</th>';
+  });
+  h+='</tr></thead><tbody id="tbody">';
+
+  var dn=0;
+  data.forEach(function(row,di){
+    if(!isVis(row))return;
+    dn++;
+    var rc=rowCls(row.s);
+    var isFunnel=row.s==='In funnel';
+    var fl=isFunnel?'border-left:3px solid #534AB7':'';
+    var etaIdx=row.eta?weekIndexOf(new Date(row.eta),weeks):-1;
+    h+='<tr draggable="true" data-idx="'+di+'"'+(rc?' class="'+rc+'"':'')+'>',
+    h+='<td class="del-td" style="'+fl+'"><button class="del-btn" onclick="window.__pmr.del('+di+')" title="Delete">&#x2715;</button></td>';
+    h+='<td style="text-align:center;padding:1px 2px;border-right:1px solid #e0e0e0;vertical-align:middle">'
+      +'<div class="ud-wrap">'
+      +'<button class="ud-btn" onclick="window.__pmr.moveRow('+di+',-1)" title="Move up">&#9650;</button>'
+      +'<button class="ud-btn" onclick="window.__pmr.moveRow('+di+',1)" title="Move down">&#9660;</button>'
+      +'</div></td>';
+    h+='<td class="num">'+dn+'</td>';
+    var tlCycle={none:'green',green:'yellow',yellow:'red',red:'none'};
+    var tlCls='tl-'+(row.tl||'none');
+    h+='<td style="text-align:center;padding:2px;border-right:1px solid #e0e0e0;vertical-align:middle">'
+      +'<span class="tl-dot '+tlCls+'" title="Click to change RAG status" onclick="window.__pmr.cycleTl('+di+')"></span>'
+      +'</td>';
+    h+='<td class="stat" style="'+fl+'">';
+    h+='<select onchange="window.__pmr.chgS('+di+',this.value)">';
+    STATUSES.forEach(function(s){h+='<option'+(row.s===s?' selected':'')+'>'+s+'</option>';});
+    h+='</select>'+(isFunnel?'<div class="funnel-ind"></div>':'')+'</td>';
+    h+='<td><input value="'+row.n.replace(/"/g,'&quot;')+'" onchange="window.__pmr.chg('+di+',\'n\',this.value)"/></td>';
+    h+='<td><input value="'+row.c.replace(/"/g,'&quot;')+'" placeholder="Client\u2026" onchange="window.__pmr.chg('+di+',\'c\',this.value)"/></td>';
+    h+='<td class="eta-td"><input type="date" value="'+row.eta+'" onchange="window.__pmr.chgEta('+di+',this.value)"/></td>';
+    h+='<td class="link-td">'+linkCell(row.l1,di,'l1')+'</td>';
+    h+='<td class="link-td">'+linkCell(row.l2,di,'l2')+'</td>';
+    weeks.forEach(function(w,wi){
+      var ph=getPhase(row,w.date);
+      var isLast=weeks[wi+1]&&weeks[wi+1].month!==w.month;
+      var isTod=wi===ti;var isEta=wi===etaIdx;
+      var cls='wk'+(isLast?' mbr':'')+(isTod?' tod':'');
+      var inner=isEta?'<div class="diamond-wrap"><div class="diamond"></div></div>'
+        :ph!=='-'?'<span class="pill '+PC[ph]+'" onclick="window.__pmr.menu(event,'+di+','+wi+')"></span>'
+        :'<span class="pill-empty" onclick="window.__pmr.menu(event,'+di+','+wi+')"></span>';
+      h+='<td class="'+cls+'">'+inner+'</td>';
+    });
+    h+='</tr>';
+  });
+
+  var vis=data.filter(isVis);
+  h+='<tr class="tfoot-row"><td colspan="10">'+vis.length+' of '+data.length+' shown</td>';
+  weeks.forEach(function(){h+='<td class="wk"></td>';});
+  h+='</tr></tbody>';
+  document.getElementById('tbl').innerHTML='<colgroup>'+cgH+'</colgroup>'+h;
+  updateExportIfOpen();
+}
+
+window.__pmr={
+  chg:function(di,f,v){data[di][f]=v;},
+  chgS:function(di,v){data[di].s=v;render();},
+  chgEta:function(di,v){data[di].eta=v;render();},
+  chgLink:function(di,f,v){data[di][f]=v.trim();if(v.trim())render();},
+  del:function(di){data.splice(di,1);render();},
+  menu:function(e,di,wi){openMenu(e,di,wi);},
+  setPhase:function(ph){setPhase(ph);},
+  cycleTl:function(di){
+    var cycle={none:'green',green:'yellow',yellow:'red',red:'none'};
+    data[di].tl=cycle[data[di].tl||'none']||'none';
+    render();
+  },
+  moveRow:function(di,dir){
+    var ni=di+dir;
+    if(ni<0||ni>=data.length)return;
+    var tmp=data[di];data[di]=data[ni];data[ni]=tmp;
+    render();
+  },
+  editLink:function(e,di,field){
+    e.stopPropagation();
+    var cur=data[di][field]||'';
+    var val=prompt('Edit link:',cur);
+    if(val===null)return;
+    data[di][field]=val.trim();
+    render();
+  },
+  clearLink:function(e,di,field){
+    e.stopPropagation();e.preventDefault();
+    data[di][field]='';
+    render();
+    setTimeout(function(){
+      var inputs=document.querySelectorAll('#tbody tr[data-idx="'+di+'"] td.link-td input');
+      if(inputs.length){
+        var idx=field==='l1'?0:1;
+        if(inputs[idx])inputs[idx].focus();
+      }
+    },30);
+  }
+};
+
+document.getElementById('add-btn').addEventListener('click',function(){
+  data.push(newRow());render();
+  setTimeout(function(){
+    var rows=document.querySelectorAll('#tbody tr[data-idx]');
+    if(rows.length){var inp=rows[rows.length-1].querySelectorAll('input');if(inp.length)inp[0].focus();}
+  },40);
+});
+
+function initDrag(){
+  var tbody=document.getElementById('tbody');if(!tbody)return;var src=null;
+  tbody.querySelectorAll('tr[draggable]').forEach(function(tr){
+    tr.addEventListener('dragstart',function(e){src=parseInt(tr.dataset.idx);tr.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    tr.addEventListener('dragend',function(){tr.classList.remove('dragging');tbody.querySelectorAll('tr').forEach(function(r){r.classList.remove('drag-over');});});
+    tr.addEventListener('dragover',function(e){e.preventDefault();tbody.querySelectorAll('tr').forEach(function(r){r.classList.remove('drag-over');});tr.classList.add('drag-over');});
+    tr.addEventListener('drop',function(e){
+      e.preventDefault();var tgt=parseInt(tr.dataset.idx);
+      if(src===null||isNaN(tgt)||src===tgt)return;
+      var moved=data.splice(src,1)[0];data.splice(src<tgt?tgt-1:tgt,0,moved);src=null;render();
+    });
+  });
+}
+
+var mIdx=null,mWi=null,mWeeks=null;
+function openMenu(e,idx,wi){
+  e.stopPropagation();mIdx=idx;mWi=wi;mWeeks=computeWeeks();
+  var menu=document.getElementById('pmenu');var h='';
+  ['PR','DEV','UAT','CFG'].forEach(function(ph){
+    h+='<div class="mo" style="background:'+PCOL[ph]+'22;color:'+PTCOL[ph]+'" onclick="window.__pmr.setPhase(\''+ph+'\')"><span class="mo-dot" style="background:'+PCOL[ph]+'"></span>'+PL[ph]+'</div>';
+  });
+  h+='<div class="mo" style="color:#6b778c" onclick="window.__pmr.setPhase(\'-\')">Clear</div>';
+  menu.innerHTML=h;menu.style.display='flex';
+  var rect=e.target.getBoundingClientRect();
+  var left=Math.max(6,Math.min(rect.left,window.innerWidth-158));
+  var top=rect.bottom+4;if(top+220>window.innerHeight)top=Math.max(6,rect.top-220);
+  menu.style.left=left+'px';menu.style.top=top+'px';
+}
+function setPhase(ph){
+  if(mIdx===null||!mWeeks)return;
+  setPhaseByDate(data[mIdx],mWeeks[mWi].date,ph);
+  document.getElementById('pmenu').style.display='none';render();
+}
+document.addEventListener('click',function(e){
+  var m=document.getElementById('pmenu');
+  if(m&&!m.contains(e.target))m.style.display='none';
+});
+
+function toast(msg){
+  var t=document.getElementById('snap-toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+document.getElementById('snap-btn').addEventListener('click',function(){
+  if(typeof html2canvas==='undefined'){toast('Library not loaded');return;}
+  html2canvas(document.getElementById('gantt-shell'),{scale:2,useCORS:true,backgroundColor:'#fff'}).then(function(canvas){
+    canvas.toBlob(function(blob){
+      if(navigator.clipboard&&window.ClipboardItem){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){toast('Snapshot copied to clipboard');}).catch(function(){dlSnap(canvas);});
+      } else dlSnap(canvas);
+    });
+  });
+});
+function dlSnap(canvas){
+  var a=document.createElement('a');
+  a.download='roadmap-'+new Date().toISOString().slice(0,10)+'.png';
+  a.href=canvas.toDataURL('image/png');a.click();toast('Snapshot downloaded');
+}
+
+document.getElementById('export-btn').addEventListener('click',function(){
+  var el=document.getElementById('expout');var show=el.style.display==='block';
+  el.style.display=show?'none':'block';if(!show)buildWiki();
+});
+document.getElementById('copy-btn').addEventListener('click',function(){
+  var ta=document.getElementById('wikitext');ta.select();document.execCommand('copy');
+  this.textContent='Copied';var self=this;setTimeout(function(){self.textContent='Copy';},1800);
+});
+function updateExportIfOpen(){if(document.getElementById('expout').style.display==='block')buildWiki();}
+function buildWiki(){
+  var weeks=computeWeeks();var mg=monthGroups(weeks);
+  var fmt=function(d){return d.toLocaleDateString('default',{day:'numeric',month:'short',year:'numeric'});};
+  var out='h2. Payment Integration Roadmap\n_'+fmt(weeks[0].date)+' \u2192 '+fmt(weeks[weeks.length-1].date)+'_\n\n';
+  out+='||#||Status||Name||Client||ETA||L1||L2||';
+  mg.forEach(function(m){out+=m.label+' ('+m.span+'w)|';});out+='\n';
+  data.forEach(function(row,i){
+    out+='|'+(i+1)+'|'+row.s+'|'+row.n+'|'+(row.c||'-')+'|'+(row.eta||'-')+'|'+(row.l1||'-')+'|'+(row.l2||'-')+'|';
+    mg.forEach(function(m){
+      var phases=weeks.slice(m.start,m.start+m.span).map(function(w){return getPhase(row,w.date);}).filter(function(p){return p!=='-';});
+      phases=phases.filter(function(v,i,a){return a.indexOf(v)===i;});
+      out+=phases.length?phases.map(function(p){return PL[p];}).join(', '):'  ';out+='|';
+    });out+='\n';
+  });
+  out+='\n_Statuses: Requested \u2192 In funnel \u2192 Product Review \u2192 Development \u2192 UAT \u2192 Configuration \u2192 On-hold \u2192 Completed_\n';
+  document.getElementById('wikitext').value=out;
+}
+
+buildDropdown();
+render();
+})();
+</script>
+</body>
+</html>
